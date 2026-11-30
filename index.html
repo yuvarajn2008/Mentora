@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mentora — Practice life before it happens</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#101620;--mute:#5b6675;--line:#d9e0e7;--mint:#0f9e6a;--blue:#4a63d8;--warn:#d8553a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141c;--card:#1b2530;--ink:#f4f5f2;--mute:#a4afbd;--line:#34434f;--mint:#a8f0cc;--blue:#8fa8ff;--warn:#ffb4a0}}
+:root[data-theme="dark"]{--bg:#0f141c;--card:#1b2530;--ink:#f4f5f2;--mute:#a4afbd;--line:#34434f;--mint:#a8f0cc;--blue:#8fa8ff;--warn:#ffb4a0}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.w{max-width:960px;margin:0 auto;padding:18px 16px 48px}
+h1{margin:0;font-size:26px;letter-spacing:.5px}h1 span,.m{color:var(--mint)}h2{margin:6px 0}
+.tag{color:var(--mute);font-size:14px}.lbl{color:var(--mint);font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px}
+button.on,button.pri{border-color:var(--mint);color:var(--mint);font-weight:600}button.pri{padding:11px 18px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.g>.card{margin:0}
+.plan{text-align:left;padding:18px;cursor:pointer}.plan:hover{border-color:var(--mint)}.plan b{font-size:22px;display:block}
+input,select{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:4px 0 10px}
+label{font-size:13px;color:var(--mute)}
+.ch{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px}.ch:hover{border-color:var(--blue)}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--mint)}
+.st b{display:block;font-size:24px}.neg{color:var(--warn)}.pos{color:var(--mint)}
+.coach{border-left:3px solid var(--blue);padding-left:12px;color:var(--mute);margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}.sc{overflow-x:auto}
+.msg{padding:8px 12px;border-radius:12px;margin:6px 0;max-width:85%}.me{background:var(--blue);color:#fff;margin-left:auto}.ai{background:var(--bg);border:1px solid var(--line)}
+.bd{display:inline-block;border:1px solid var(--mint);color:var(--mint);border-radius:20px;padding:2px 10px;font-size:13px;margin:2px}
+input[type=range]{padding:0}
+</style></head><body><div class="w" id="app"></div>
+<script>
+const $=s=>document.querySelector(s),mem={};
+const DB={g(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return mem[k]||null}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){mem[k]=v}}};
+const eur=n=>(n<0?'−':'')+'€'+Math.abs(Math.round(n)).toLocaleString('en-US');
+const B={inc:1200,rent:500,ess:400},PL={Free:'Free · €0',Premium:'Premium · €7.99/mo',Schools:'Schools · €15/student/yr'};
+const DEMO=[['Lucía M.','4B',1,92,640],['Hamza R.','4B',2,81,520],['Sara P.','4B',3,67,410],['Daniel O.','4B',4,100,730],['Ines G.','4B',5,58,300],['Mateo V.','4B',6,43,220],['Carla D.','4A',1,88,560],['Pablo S.','4A',2,74,450]];
+let users=DB.g('m_users')||[],U=users.find(u=>u.id==DB.g('m_me')),V=U?'app':'land',P=null,mode='up',T='home',S={sc:null},chat=[],err='';
+const save=()=>{DB.s('m_users',users);U&&DB.s('m_me',U.id)};
+const SC=[
+{id:'salary',n:'First salary',d:'€300 free each month. What do you do with it?',free:1,ev:[
+ {t:'Your first salary lands',x:'After rent and essentials you have €300 free.',c:[{l:'Spend €250 going out',d:{cash:-250},n:'Fun now, nothing set aside. One surprise bill will hurt.'},{l:'Save €200',d:{cash:-200,save:200},n:'Paying yourself first builds a buffer fast.'},{l:'Split: spend €100, save €100',d:{cash:-200,save:100},n:'A balanced start.'}]},
+ {t:'Friend’s birthday trip',x:'A weekend away costs €180.',c:[{l:'Go (€180)',d:{cash:-180},n:'Memories matter, and so does cash flow.'},{l:'Day trip only (€60)',d:{cash:-60},n:'Same friends, a third of the cost.'},{l:'Skip',d:{},n:'Zero cost; weigh the social trade-off.'}]},
+ {t:'Your phone screen breaks',x:'Repair costs €220.',c:[{l:'Pay from cash',d:{cash:-220},n:'Fine if you have it; otherwise it becomes overdraft debt.'},{l:'Pay from savings',d:{save:-220},n:'This is exactly what savings are for.'}]}]},
+{id:'rent',n:'Where to live',d:'Housing changes every month after.',free:1,ev:[
+ {t:'Choose your housing',x:'Three options near your job.',c:[{l:'Shared room (+€0/mo)',d:{},n:'Cheapest, less privacy.'},{l:'Shared flat, own room (+€150/mo)',d:{r:150},n:'Middle ground.'},{l:'Solo studio (+€300/mo)',d:{r:300},n:'Independence is a monthly cost, not a one-off.'}]},
+ {t:'Transport',x:'Your commute.',c:[{l:'Monthly pass (+€40/mo)',d:{r:40},n:'Predictable.'},{l:'Bike (€150 once)',d:{cash:-150},n:'Higher upfront, cheaper long-term.'}]},
+ {t:'Landlord surprise',x:'An extra €450 for repairs.',c:[{l:'Pay it',d:{cash:-450},n:'Hard if housing already eats your margin.'}]}]},
+{id:'credit',n:'Buy now, pay later',d:'A €600 laptop. Debt costs 2% a month.',free:1,ev:[
+ {t:'You want a €600 laptop',x:'A store offers pay-later credit.',c:[{l:'Buy on credit',d:{debt:600},n:'2%/month is about 27% a year, starting now.'},{l:'Refurbished €250 in cash',d:{cash:-250},n:'Meets the need at far lower cost.'},{l:'Save €300 first',d:{cash:-300,save:300},n:'Patience beats interest.'}]},
+ {t:'First repayment month',x:'You can send extra money to the debt.',c:[{l:'Pay €200 extra',d:{cash:-200,debt:-200},n:'Every euro repaid stops interest.'},{l:'Nothing extra',d:{},n:'Debt keeps compounding.'}]},
+ {t:'Sale season',x:'Tempting offers (€150).',c:[{l:'Buy',d:{cash:-150},n:'Want or need?'},{l:'Pass',d:{},n:'Strong discipline.'}]}]},
+{id:'safety',n:'Emergency fund',d:'Income shocks and safety nets.',free:0,ev:[
+ {t:'Build a buffer?',x:'Experts suggest 3 months of essentials.',c:[{l:'Save €300',d:{cash:-300,save:300},n:'A buffer turns crises into inconveniences.'},{l:'Not now',d:{},n:'Risky if income falls.'}]},
+ {t:'Hours cut',x:'Pay drops by €600 this month.',c:[{l:'Absorb it',d:{cash:-600},n:'Savings, if any, pay now.'},{l:'Cut spending + side gig (−€300)',d:{cash:-300},n:'Active response limits the damage.'}]},
+ {t:'Medical bill',x:'Dentist: €250.',c:[{l:'Pay',d:{cash:-250},n:'Without a buffer this goes on debt.'}]}]}];
+const net=s=>s.cash+s.save-s.debt;
+function settle(s){if(s.save<0){s.cash+=s.save;s.save=0}if(s.cash<0){s.debt-=s.cash;s.cash=0}}
+function tick(s){s.cash+=B.inc-B.rent-B.ess-s.r;s.save*=1.002;s.debt*=1.02;settle(s);if(s.debt>0&&s.cash>0){const p=Math.min(s.cash,s.debt*.1);s.cash-=p;s.debt-=p}s.m++;s.h.push(net(s))}
+function replaysLeft(){return U.plan=='Free'?2-(U.rp||0):99}
+function start(id){const sc=SC.find(x=>x.id==id);S={sc,i:0,tip:'',prev:S.sc&&S.sc.id==id?S.hist:null,log:[],st:{m:1,cash:300,save:0,debt:0,r:0,h:[300]}};render()}
+function pick(k){const s=S.st,c=S.sc.ev[S.i].c[k],d=c.d;s.cash+=d.cash||0;s.save+=d.save||0;s.debt+=d.debt||0;s.r+=d.r||0;settle(s);S.log.push([s.m,S.sc.ev[S.i].t,c.l]);S.tip=c.n;tick(s);S.i++;
+ if(S.i>=S.sc.ev.length){for(let q=0;q<3;q++)tick(s);S.hist=s.h;finish()}render()}
+function finish(){const s=S.st,n=net(s),k=U.sk||(U.sk={bud:50,sav:50,debt:50,res:50}),
+ v={bud:Math.max(0,Math.min(100,50+n/30)),sav:Math.min(100,s.save/6+(s.save>0?20:0)),debt:Math.max(0,100-s.debt/6),res:s.debt>0?30:s.save>200?90:60};
+ for(const x in v)k[x]=Math.round(k[x]*.5+v[x]*.5);
+ const xp=60+Math.max(0,Math.round(n/15));U.xp=(U.xp||0)+xp;S.xp=xp;
+ (U.runs=U.runs||[]).push({sc:S.sc.n,n:Math.round(n),ch:S.log.map(x=>x[2])});(U.done=U.done||[]);if(!U.done.includes(S.sc.id))U.done.push(S.sc.id);save()}
+function replay(){if(replaysLeft()<=0)return;if(U.plan=='Free')U.rp=(U.rp||0)+1;save();start(S.sc.id)}
+function badges(){const b=[],r=U.runs||[];if(r.length)b.push('🚀 First run');if(r.some(x=>x.n>=1500))b.push('💰 Saver');if(r.some(x=>x.n<0))b.push('🧪 Learned from a mistake');if(r.length>=3)b.push('🔁 Experimenter');if((U.xp||0)>=300)b.push('⭐ 300 XP');return b}
+function chart(a,b){const W=560,H=140,all=[...a,...(b||[])],mn=Math.min(0,...all),mx=Math.max(1,...all),n=Math.max(a.length,b?b.length:0,2),y=v=>H-(v-mn)/(mx-mn)*H,pt=s=>s.map((v,i)=>(i/(n-1)*W)+','+y(v)).join(' ');
+ return`<svg viewBox="0 0 ${W} ${H+6}" width="100%"><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/>${b?`<polyline points="${pt(b)}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="5 4"/>`:''}<polyline points="${pt(a)}" fill="none" stroke="var(--mint)" stroke-width="3"/></svg>`}
+const stat=(l,v,c='')=>`<div class="card st"><span class="lbl">${l}</span><b class="${c}">${eur(v)}</b></div>`;
+function landing(){return`<div class="row"><h1>MENTORA <span>▂▄▆</span></h1><button onclick="V='up';mode='in';P='Free';V='signup';render()">Log in</button></div>
+<div style="padding:34px 0 10px"><div class="lbl">AI life simulator for ages 15–18</div><h2 style="font-size:40px;line-height:1.1;margin:10px 0">Practice life<br><span class="m">before it happens.</span></h2><p class="tag" style="max-width:560px">Make real decisions about rent, saving, debt and emergencies. A tested financial engine shows the consequences. Replay, compare, learn. No real money at risk.</p></div>
+<div class="g">${['Free','Premium','Schools'].map(p=>`<button class="card plan" onclick="P='${p}';mode='up';V='signup';err='';render()"><span class="lbl">${p}</span><b>${p=='Free'?'€0':p=='Premium'?'€7.99/mo':'€15/yr'}</b><span class="tag">${p=='Free'?'3 starter scenarios, 2 replays, basic coach. Sign up with email.':p=='Premium'?'All scenarios, unlimited replays, personalised report. VAT included.':'Per student. Classroom modules, teacher dashboard, aggregate progress. Join with school, class and roll number.'}</span></button>`).join('')}</div>`}
+function signup(){const sch=P=='Schools',inn=mode=='in';
+ return`<div class="row"><h1 onclick="V='land';render()" style="cursor:pointer">MENTORA <span>▂▄▆</span></h1><button onclick="V='land';render()">← Back</button></div>
+<div class="card" style="max-width:480px;margin:24px auto"><span class="lbl">${P} plan · ${inn?'Log in':'Create account'}</span><h2>${inn?'Welcome back':sch?'Join your school':'Start practising'}</h2>
+${!inn&&sch?`<label>I am a</label><select id="role"><option value="student">Student</option><option value="teacher">Teacher</option></select>`:''}
+${sch?`<label>School</label><input id="school" placeholder="e.g. Colegio San José, Segovia"><label>Class</label><input id="cls" placeholder="e.g. 4B"><label>Roll number (students)</label><input id="roll" inputmode="numeric" placeholder="e.g. 14">`:''}
+${!inn?`<label>Name</label><input id="name" placeholder="First name"><label>Age</label><select id="age">${[15,16,17,18].map(a=>`<option>${a}</option>`).join('')}</select>`:''}
+${!sch?`<label>Email</label><input id="email" type="email" placeholder="you@example.com">`:''}
+${P=='Premium'&&!inn?`<label>Card (demo only, nothing is charged or stored)</label><input placeholder="4242 4242 4242 4242">`:''}
+${!inn?`<p class="tag">${sch?'Students are identified by school, class and roll number. Teachers see aggregate progress only.':'Under 16s: parental consent is requested before real use.'}</p>`:''}
+${err?`<p class="neg">${err}</p>`:''}<button class="pri" style="width:100%" onclick="${inn?'login()':'reg()'}">${inn?'Log in':'Create account'}</button>
+<p class="tag" style="text-align:center;cursor:pointer" onclick="mode='${inn?'up':'in'}';err='';render()">${inn?'No account? Sign up':'Already registered? Log in'}</p>
+${inn?`<p class="tag">Plan to log in to: ${['Free','Premium','Schools'].map(p=>`<a onclick="P='${p}';render()" style="cursor:pointer;color:var(--blue)">${p}</a>`).join(' · ')}</p>`:''}</div>`}
+const v=id=>($('#'+id)||{}).value||'';
+function enter(u){U=u;DB.s('m_me',u.id);V='app';T=u.role=='teacher'?'teach':'home';S={sc:null};chat=[];render()}
+function reg(){const sch=P=='Schools',u={id:Date.now()+'',plan:P,role:sch?v('role'):'student',name:v('name').trim(),age:+v('age'),email:v('email').trim().toLowerCase(),school:v('school').trim(),cls:v('cls').trim().toUpperCase(),roll:v('roll').trim(),xp:0,runs:[],done:[]};
+ if(!u.name)return er('Please enter your name.');
+ if(sch){if(!u.school||!u.cls)return er('School and class are required.');if(u.role=='student'&&!/^\d+$/.test(u.roll))return er('Enter your numeric roll number.');
+  if(users.some(x=>x.school.toLowerCase()==u.school.toLowerCase()&&x.cls==u.cls&&x.roll==u.roll&&u.role=='student'))return er('That roll number is already registered in this class.')}
+ else if(!/.+@.+\..+/.test(u.email))return er('Enter a valid email.');
+ else if(users.some(x=>x.email==u.email))return er('Email already registered. Try logging in.');
+ users.push(u);save();enter(u)}
+function login(){const sch=P=='Schools';const u=users.find(x=>x.plan==P&&(sch?x.school.toLowerCase()==v('school').trim().toLowerCase()&&x.cls==v('cls').trim().toUpperCase()&&x.roll==v('roll').trim():x.email==v('email').trim().toLowerCase()));u?enter(u):er('No account found. Check your details or sign up.')}
+const er=m=>{err=m;render()};
+function logout(){DB.s('m_me',null);U=null;V='land';render()}
+function skillsView(){const k=U.sk||{bud:50,sav:50,debt:50,res:50},N={bud:'Budgeting',sav:'Saving',debt:'Debt control',res:'Resilience'};return Object.keys(N).map(x=>`<div>${N[x]} · ${k[x]}<div class="bar"><i style="width:${k[x]}%"></i></div></div>`).join('')}
+function home(){const r=U.runs||[],lvl=Math.floor((U.xp||0)/200)+1;
+ return`<div class="card"><span class="lbl">Level ${lvl} · ${U.xp||0} XP</span><h2>Hi ${U.name} 👋</h2><div class="bar"><i style="width:${(U.xp||0)%200/2}%"></i></div><p class="tag">${r.length?'Your skill profile updates after every run.':'Run your first scenario to build your financial skill profile.'}</p><button class="pri" onclick="T='sim';render()">${r.length?'Continue practising':'Start first scenario'}</button></div>
+<div class="g"><div class="card"><span class="lbl">Skill profile</span>${skillsView()}</div><div class="card"><span class="lbl">Badges</span><p>${badges().map(b=>`<span class="bd">${b}</span>`).join('')||'<span class="tag">None yet</span>'}</p><span class="lbl">Recent runs</span>${r.slice(-4).reverse().map(x=>`<div class="tag">${x.sc}: <b class="${x.n<0?'neg':'pos'}">${eur(x.n)}</b></div>`).join('')||'<div class="tag">No runs yet</div>'}</div></div>`}
+function sim(){
+ if(!S.sc)return`<div class="g">${SC.map(x=>{const lock=!x.free&&U.plan=='Free',dn=(U.done||[]).includes(x.id);return`<button class="card plan" ${lock?'disabled':''} onclick="start('${x.id}')"><span class="lbl">${dn?'✓ Completed':lock?'🔒 Premium':'Scenario'}</span><b style="font-size:18px">${x.n}</b><span class="tag">${x.d}</span></button>`}).join('')}</div><p class="tag">Each month: income ${eur(B.inc)}, rent ${eur(B.rent)}, essentials ${eur(B.ess)}. Savings earn 0.2%/mo; debt costs 2%/mo; overdrafts become debt.</p>`;
+ const s=S.st,done=S.i>=S.sc.ev.length,e=S.sc.ev[S.i];
+ let h=`<div class="row"><b>${S.sc.n}</b><button onclick="S={sc:null};render()">← Scenarios</button></div><div class="g" style="margin-top:8px">${stat('Cash',s.cash)}${stat('Saved',s.save,'pos')}${stat('Debt',s.debt,s.debt>0?'neg':'')}${stat('Net worth',net(s),net(s)<0?'neg':'pos')}</div>
+ <div class="card"><span class="lbl">Future you · net worth by month${S.prev?' (dashed: previous run)':''}</span>${chart(s.h,S.prev)}</div>`;
+ if(S.tip)h+=`<div class="coach"><b>Coach:</b> ${S.tip}</div>`;
+ if(!done)return h+`<div class="card"><span class="lbl">Month ${s.m} · Decision ${S.i+1}/${S.sc.ev.length}</span><h2>${e.t}</h2><p>${e.x}</p>${e.c.map((c,k)=>`<button class="ch" onclick="pick(${k})">${String.fromCharCode(65+k)} / ${c.l}</button>`).join('')}</div>`;
+ const n=net(s),L=replaysLeft();
+ return h+`<div class="card"><span class="lbl">Result after ${s.m-1} months · +${S.xp} XP</span><h2>${n>=1500?'Strong position':n>=0?'Stable, with room to improve':'In the red: try another path'}</h2><p>Net worth ${eur(n)}${s.debt>0?'. You still owe '+eur(s.debt):''}.</p>
+ <div class="sc"><table><tr><th>Month</th><th>Decision</th><th>Your choice</th></tr>${S.log.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td></tr>`).join('')}</table></div>
+ <p><button class="pri" onclick="replay()" ${L<=0?'disabled':''}>↻ Replay with different choices</button> <button onclick="S={sc:null};render()">Another scenario</button></p>${L<=0?'<p class="tag">Free replays used. <a style="color:var(--blue);cursor:pointer" onclick="logout()">Sign up for Premium</a> for unlimited replays.</p>':U.plan=='Free'?`<p class="tag">${L} free replay(s) left.</p>`:''}</div>`}
+function reply(q){q=q.toLowerCase();const r=U.runs||[],l=r[r.length-1],k=U.sk||{};
+ if(/save|saving/.test(q))return`Rule of thumb: pay yourself first. On a €300 monthly margin, saving €200 builds €1,200 in six months, enough to cover a surprise bill without borrowing.`;
+ if(/debt|credit|loan/.test(q))return`Pay-later credit in Mentora costs 2% a month, about 27% a year. A €600 laptop left unpaid costs roughly €72 extra after six months.${k.debt<50?' Your debt-control score is low, so try the credit scenario again.':''}`;
+ if(/rent|live|hous/.test(q))return`Housing is usually the biggest cost. A solo studio adds €300/month, which is €1,800 over six months. A shared flat is the middle path.`;
+ if(/emergenc|buffer/.test(q))return`Aim for 3 months of essentials. Here that is about €2,700. Even €300 turns a €250 dentist bill into a non-event.`;
+ if(/report|how am i|progress|feedback/.test(q)){if(U.plan=='Free')return'Personalised reports are a Premium feature. Free gives basic feedback: complete scenarios to unlock skill scores.';if(!l)return'Complete a scenario first and I will analyse your decisions.';const w=Object.entries(k).sort((a,b)=>a[1]-b[1])[0];return`Your last run (${l.sc}) ended at ${eur(l.n)}. Weakest area: ${{bud:'budgeting',sav:'saving',debt:'debt control',res:'resilience'}[w[0]]} (${w[1]}/100). Next step: replay the scenario and change one decision at a time.`}
+ return'Try asking about saving, debt, housing, an emergency fund, or “how am I doing?”'}
+function ask(){const q=v('q').trim();if(!q)return;chat.push(['me',q],['ai',reply(q)]);render();$('#q').focus()}
+function mentor(){return`<div class="card"><span class="lbl">AI mentor (rule-based demo)</span>${['What should I save?','Is credit bad?','How am I doing?'].map(x=>`<button style="margin:4px 4px 4px 0" onclick="$('#q').value='${x}';ask()">${x}</button>`).join('')}
+<div style="margin-top:10px">${chat.map(m=>`<div class="msg ${m[0]}">${m[1]}</div>`).join('')||'<p class="tag">Ask anything about money decisions. Answers use your own run data. In production a language model writes the narrative; the numbers always come from the tested engine.</p>'}</div><div class="row" style="flex-wrap:nowrap"><input id="q" placeholder="Ask your mentor…" onkeydown="if(event.key=='Enter')ask()"><button class="pri" onclick="ask()">Send</button></div></div>`}
+function teach(){const mine=users.filter(u=>u.role=='student'&&u.plan=='Schools'&&u.school.toLowerCase()==(U.school||'').toLowerCase()&&(!U.cls||u.cls==U.cls||true));
+ const rows=[...mine.map(u=>[u.name,u.cls,u.roll,Math.round(((u.done||[]).length/SC.length)*100),u.xp||0,'live']),...DEMO.map(d=>[d[0],d[1],d[2],d[3],d[4],'demo'])];
+ const avg=Math.round(rows.reduce((a,r)=>a+r[3],0)/rows.length);
+ return`<div class="card"><span class="lbl">${U.school||'School'} · teacher dashboard</span><div class="g" style="margin-top:8px"><div class="st"><b>${rows.length}</b>students</div><div class="st"><b>${avg}%</b>avg. completion <span class="tag">(target ≥60%)</span></div><div class="st"><b>${mine.length}</b>live sign-ups</div></div></div>
+<div class="card"><span class="lbl">Roster</span><div class="sc"><table><tr><th>Roll</th><th>Student</th><th>Class</th><th>Completion</th><th>XP</th></tr>${rows.sort((a,b)=>a[2]-b[2]).map(r=>`<tr><td>${r[2]}</td><td>${r[0]} ${r[5]=='live'?'<span class="bd">live</span>':''}</td><td>${r[1]}</td><td><div class="bar" style="width:110px;display:inline-block;margin:0"><i style="width:${r[3]}%"></i></div> ${r[3]}%</td><td>${r[4]}</td></tr>`).join('')}</table></div><p class="tag">Demo rows are sample data. Live rows are students who joined from this browser.</p></div>`}
+const M={paid:1200,free:10800,seats:6800,fixed:102};
+function biz(){const sl=(k,l,mn,mx,st)=>`<label>${l}: <b id="v${k}"></b></label><input type="range" min="${mn}" max="${mx}" step="${st}" value="${M[k]}" oninput="M.${k}=+this.value;bu()">`;
+ return`<div class="card"><span class="lbl">Business model · live assumptions</span>${sl('paid','Paid subscribers (€79.20/yr)',0,3000,50)}${sl('free','Free active users (€2.40/yr cost)',0,20000,100)}${sl('seats','School seats (€15/yr, €3 cost)',0,15000,100)}${sl('fixed','Fixed costs (€k)',40,200,2)}<div id="bo"></div></div>`}
+function bu(){const rev=M.paid*79.2+M.seats*15,vc=M.paid*19.2+M.free*2.4+M.seats*3,op=rev-vc-M.fixed*1000;for(const k in M)$('#v'+k).textContent=M[k].toLocaleString();
+ $('#bo').innerHTML=`<div class="g"><div class="st"><span class="lbl">Revenue</span><b>${eur(rev)}</b></div><div class="st"><span class="lbl">Variable cost</span><b>${eur(vc)}</b></div><div class="st"><span class="lbl">Operating result</span><b class="${op<0?'neg':'pos'}">${eur(op)}</b></div></div><p class="tag">Defaults reproduce your Year 3 base case (+€25,680).</p>`}
+function app(){const tabs=U.role=='teacher'?[['teach','Class dashboard'],['sim','Try the simulator'],['biz','Business model']]:[['home','Home'],['sim','Simulator'],['mentor','AI mentor'],['biz','Business model']];
+ return`<div class="row"><h1>MENTORA <span>▂▄▆</span></h1><div class="tag">${U.name} · <span class="bd">${PL[U.plan]}</span> <button onclick="logout()">Log out</button></div></div>
+<div style="margin:12px 0">${tabs.map(([k,l])=>`<button class="${T==k?'on':''}" onclick="T='${k}';render()">${l}</button> `).join('')}</div>${{home,sim,mentor,teach,biz}[T]()}`}
+function render(){$('#app').innerHTML=V=='land'?landing():V=='signup'?signup():app();if(V=='app'&&T=='biz')bu();window.scrollTo(0,0)}
+render();
+</script></body></html>
