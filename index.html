@@ -28,7 +28,7 @@ label{font-size:13px;color:var(--mute)}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}.sc{overflow-x:auto}
 .msg{padding:8px 12px;border-radius:12px;margin:6px 0;max-width:85%}.me{background:var(--blue);color:#fff;margin-left:auto}.ai{background:var(--bg);border:1px solid var(--line)}
 .bd{display:inline-block;border:1px solid var(--mint);color:var(--mint);border-radius:20px;padding:2px 10px;font-size:13px;margin:2px}
-input[type=range]{padding:0}
+input[type=range]{padding:0}canvas{width:100%;display:block;border-radius:16px;border:4px solid var(--line);touch-action:none;background:#5fcf6e;cursor:pointer}.q{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
 </style></head><body><div class="w" id="app"></div>
 <script>
 const $=s=>document.querySelector(s),mem={};
@@ -80,7 +80,7 @@ function signup(){const sch=P=='Schools',inn=mode=='in';
 <div class="card" style="max-width:480px;margin:24px auto"><span class="lbl">${P} plan · ${inn?'Log in':'Create account'}</span><h2>${inn?'Welcome back':sch?'Join your school':'Start practising'}</h2>
 ${!inn&&sch?`<label>I am a</label><select id="role"><option value="student">Student</option><option value="teacher">Teacher</option></select>`:''}
 ${sch?`<label>School</label><input id="school" placeholder="e.g. Colegio San José, Segovia"><label>Class</label><input id="cls" placeholder="e.g. 4B"><label>Roll number (students)</label><input id="roll" inputmode="numeric" placeholder="e.g. 14">`:''}
-${!inn?`<label>Name</label><input id="name" placeholder="First name"><label>Age</label><select id="age">${[15,16,17,18].map(a=>`<option>${a}</option>`).join('')}</select>`:''}
+${!inn?`<label>Name</label><input id="name" placeholder="First name"><label>Age</label><select id="age">${[[15,'15 and under'],[16,'16'],[17,'17'],[18,'18 and above']].map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('')}</select>`:''}
 ${!sch?`<label>Email</label><input id="email" type="email" placeholder="you@example.com">`:''}
 ${P=='Premium'&&!inn?`<label>Card (demo only, nothing is charged or stored)</label><input placeholder="4242 4242 4242 4242">`:''}
 ${!inn?`<p class="tag">${sch?'Students are identified by school, class and roll number. Teachers see aggregate progress only.':'Under 16s: parental consent is requested before real use.'}</p>`:''}
@@ -106,7 +106,7 @@ function home(){const r=U.runs||[],lvl=Math.floor((U.xp||0)/200)+1;
 function sim(){
  if(!S.sc)return`<div class="g">${SC.map(x=>{const lock=!x.free&&U.plan=='Free',dn=(U.done||[]).includes(x.id);return`<button class="card plan" ${lock?'disabled':''} onclick="start('${x.id}')"><span class="lbl">${dn?'✓ Completed':lock?'🔒 Premium':'Scenario'}</span><b style="font-size:18px">${x.n}</b><span class="tag">${x.d}</span></button>`}).join('')}</div><p class="tag">Each month: income ${eur(B.inc)}, rent ${eur(B.rent)}, essentials ${eur(B.ess)}. Savings earn 0.2%/mo; debt costs 2%/mo; overdrafts become debt.</p>`;
  const s=S.st,done=S.i>=S.sc.ev.length,e=S.sc.ev[S.i];
- let h=`<div class="row"><b>${S.sc.n}</b><button onclick="S={sc:null};render()">← Scenarios</button></div><div class="g" style="margin-top:8px">${stat('Cash',s.cash)}${stat('Saved',s.save,'pos')}${stat('Debt',s.debt,s.debt>0?'neg':'')}${stat('Net worth',net(s),net(s)<0?'neg':'pos')}</div>
+ let h=`<div class="row"><b>${S.sc.n}</b><button onclick="S={sc:null};render()">← Back to town</button></div><div class="g" style="margin-top:8px">${stat('Cash',s.cash)}${stat('Saved',s.save,'pos')}${stat('Debt',s.debt,s.debt>0?'neg':'')}${stat('Net worth',net(s),net(s)<0?'neg':'pos')}</div>
  <div class="card"><span class="lbl">Future you · net worth by month${S.prev?' (dashed: previous run)':''}</span>${chart(s.h,S.prev)}</div>`;
  if(S.tip)h+=`<div class="coach"><b>Coach:</b> ${S.tip}</div>`;
  if(!done)return h+`<div class="card"><span class="lbl">Month ${s.m} · Decision ${S.i+1}/${S.sc.ev.length}</span><h2>${e.t}</h2><p>${e.x}</p>${e.c.map((c,k)=>`<button class="ch" onclick="pick(${k})">${String.fromCharCode(65+k)} / ${c.l}</button>`).join('')}</div>`;
@@ -136,7 +136,59 @@ function bu(){const rev=M.paid*79.2+M.seats*15,vc=M.paid*19.2+M.free*2.4+M.seats
  $('#bo').innerHTML=`<div class="g"><div class="st"><span class="lbl">Revenue</span><b>${eur(rev)}</b></div><div class="st"><span class="lbl">Variable cost</span><b>${eur(vc)}</b></div><div class="st"><span class="lbl">Operating result</span><b class="${op<0?'neg':'pos'}">${eur(op)}</b></div></div><p class="tag">Defaults reproduce your Year 3 base case (+€25,680).</p>`}
 function app(){const tabs=U.role=='teacher'?[['teach','Class dashboard'],['sim','Try the simulator'],['biz','Business model']]:[['home','Home'],['sim','Simulator'],['mentor','AI mentor'],['biz','Business model']];
  return`<div class="row"><h1>MENTORA <span>▂▄▆</span></h1><div class="tag">${U.name} · <span class="bd">${PL[U.plan]}</span> <button onclick="logout()">Log out</button></div></div>
-<div style="margin:12px 0">${tabs.map(([k,l])=>`<button class="${T==k?'on':''}" onclick="T='${k}';render()">${l}</button> `).join('')}</div>${{home,sim,mentor,teach,biz}[T]()}`}
-function render(){$('#app').innerHTML=V=='land'?landing():V=='signup'?signup():app();if(V=='app'&&T=='biz')bu();window.scrollTo(0,0)}
+<div style="margin:12px 0">${tabs.map(([k,l])=>`<button class="${T==k?'on':''}" onclick="T='${k}';render()">${l}</button> `).join('')}</div>${{home,sim:simTab,mentor,teach,biz}[T]()}`}
+function render(){$('#app').innerHTML=V=='land'?landing():V=='signup'?signup():app();if(V=='app'&&T=='biz')bu();if(V=='app'&&T=='sim'&&$('#gw'))$('#gw').appendChild(G.cv);else window.scrollTo(0,0)}
+/* ===== MENTORA TOWN: game engine ===== */
+const G={cv:document.createElement('canvas'),px:400,py:330,tx:null,ty:null,go:null,k:{},coins:[],parts:[],t:0,near:null,msg:'Walk with WASD / arrows, or tap anywhere. Visit the 4 buildings to complete quests!',tip:0};
+G.cv.width=800;G.cv.height=480;
+const BL=[{x:1,y:1,w:4,h:3,n:'Home',e:'🏠',c:'#ef7b4f',sc:'rent'},{x:8,y:1,w:4,h:3,n:'Café Job',e:'☕',c:'#9a6be0',sc:'salary'},{x:14,y:1,w:4,h:3,n:'Mall',e:'🛍️',c:'#ee5fa3',sc:'credit'},{x:14,y:7,w:4,h:3,n:'Bank',e:'🏦',c:'#3f93ea',sc:'safety'}];
+const TREES=[[40,300],[90,420],[200,380],[520,300],[600,430],[700,250],[760,440],[470,420],[40,200]];
+const TIPS=['Pay yourself first: move savings before you spend.','Credit feels free, but 2% a month adds up to ~27% a year.','Housing is your biggest cost. Compare before you commit.','An emergency fund turns a crisis into an inconvenience.','Replay a quest and change just ONE choice to see what really matters.'];
+const dr=b=>[b.x*40+b.w*20,(b.y+b.h)*40+16];
+const hit=(x,y)=>BL.some(b=>x+10>b.x*40&&x-10<(b.x+b.w)*40&&y+8>b.y*40&&y-6<(b.y+b.h)*40);
+const locked=b=>!SC.find(s=>s.id==b.sc).free&&U&&U.plan=='Free';
+function spawn(){G.coins=[];while(G.coins.length<8){const x=30+Math.random()*740,y=30+Math.random()*420;if(!hit(x,y)&&!hit(x,y+30))G.coins.push({x,y})}}
+spawn();
+function boom(x,y,c){for(let i=0;i<14;i++)G.parts.push({x,y,vx:(Math.random()-.5)*6,vy:-Math.random()*5,l:30,c})}
+function enterB(b){if(locked(b)){G.msg='🔒 The Bank is part of Premium. Sign up for Premium to unlock the emergency-fund quest.';return render()}G.go=null;G.tx=null;G.msg='';start(b.sc)}
+function talk(){G.tip=(G.tip+1)%TIPS.length;G.msg='🧑‍🏫 Mentor Mo: “'+TIPS[G.tip]+'”';G.go=null;G.tx=null;render()}
+window.addEventListener('keydown',e=>{if(V!='app'||T!='sim'||S.sc||/INPUT|SELECT/.test((e.target||{}).tagName))return;const k=e.key.toLowerCase();if(k.startsWith('arrow')||k==' ')e.preventDefault();G.k[k]=1;if(k=='e'||k=='enter'){if(G.near=='npc')talk();else if(G.near)enterB(G.near)}});
+window.addEventListener('keyup',e=>{delete G.k[e.key.toLowerCase()]});
+G.cv.onpointerdown=e=>{if(S.sc)return;const r=G.cv.getBoundingClientRect(),x=(e.clientX-r.left)*800/r.width,y=(e.clientY-r.top)*480/r.height,b=BL.find(b=>x>b.x*40&&x<(b.x+b.w)*40&&y>b.y*40&&y<(b.y+b.h)*40);
+ if(b){G.go=b;[G.tx,G.ty]=dr(b)}else if(Math.hypot(x-330,y-330)<34){G.go='npc';G.tx=330;G.ty=372}else{G.go=null;G.tx=x;G.ty=y}};
+function update(){if(S.sc||V!='app'||T!='sim')return;G.t++;let vx=0,vy=0,k=G.k;
+ if(k.a||k.arrowleft)vx--;if(k.d||k.arrowright)vx++;if(k.w||k.arrowup)vy--;if(k.s||k.arrowdown)vy++;
+ if(vx||vy){G.tx=null;G.go=null;const l=Math.hypot(vx,vy);vx/=l;vy/=l}
+ else if(G.tx!=null){const dx=G.tx-G.px,dy=G.ty-G.py,d=Math.hypot(dx,dy);if(d<6){G.tx=null;const g=G.go;G.go=null;if(g=='npc')return talk();if(g)return enterB(g)}else{vx=dx/d;vy=dy/d}}
+ const sp=3.2,nx=G.px+vx*sp,ny=G.py+vy*sp;if(!hit(nx,G.py))G.px=Math.max(14,Math.min(786,nx));if(!hit(G.px,ny))G.py=Math.max(20,Math.min(466,ny));
+ G.moving=!!(vx||vy);
+ G.coins=G.coins.filter(c=>{if(Math.hypot(c.x-G.px,c.y-G.py)<24){U.xp=(U.xp||0)+10;U.coin=(U.coin||0)+1;boom(c.x,c.y,'#ffd23f');save();G.msg='🪙 +10 XP!';if(!G.coins.length)setTimeout(spawn,1500);return false}return true});
+ G.near=null;for(const b of BL){const d=dr(b);if(Math.hypot(d[0]-G.px,d[1]-G.py)<56)G.near=b}if(Math.hypot(330-G.px,350-G.py)<56)G.near='npc';
+ G.parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.3;p.l--});G.parts=G.parts.filter(p=>p.l>0)}
+function rr(c,x,y,w,h,r,f){c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+function draw(){const c=G.cv.getContext('2d');
+ for(let i=0;i<20;i++)for(let j=0;j<12;j++){c.fillStyle=(i+j)%2?'#5fcf6e':'#56c566';c.fillRect(i*40,j*40,40,40)}
+ c.fillStyle='#6d7683';c.fillRect(0,160,800,100);c.fillStyle='#ffe27a';for(let x=0;x<800;x+=60)c.fillRect(x,208,30,5);
+ c.fillStyle='#6d7683';c.fillRect(320,260,60,70);c.fillStyle='#b7a58a';c.fillRect(320,330,60,10);
+ TREES.forEach(([x,y])=>{c.fillStyle='#8a5a2b';c.fillRect(x-4,y,8,16);c.fillStyle='#2e9e4f';c.beginPath();c.arc(x,y-4,17,0,7);c.fill();c.fillStyle='#38b75c';c.beginPath();c.arc(x-5,y-9,8,0,7);c.fill()});
+ BL.forEach(b=>{const x=b.x*40,y=b.y*40,w=b.w*40,h=b.h*40,done=(U.done||[]).includes(b.sc);c.fillStyle='rgba(0,0,0,.2)';c.fillRect(x+6,y+h-4,w,10);rr(c,x,y+22,w,h-22,8,'#f4ecd8');rr(c,x-6,y,w+12,34,10,b.c);
+ for(let i=0;i<3;i++)rr(c,x+16+i*50,y+50,28,24,4,'#9fd8f5');rr(c,x+w/2-14,y+h-34,28,34,6,'#6b4a2b');
+ c.font='34px serif';c.textAlign='center';c.fillText(b.e,x+w-34,y+68);
+ c.fillStyle='#fff';c.strokeStyle='#222';c.lineWidth=4;c.font='bold 15px system-ui';const t=b.n+(done?' ✓':locked(b)?' 🔒':'');c.strokeText(t,x+w/2,y+20);c.fillText(t,x+w/2,y+20);
+ if(G.near==b){c.fillStyle='#fff';rr(c,x+w/2-58,y+h+22,116,26,13,'rgba(0,0,0,.75)');c.fillStyle='#fff';c.font='bold 13px system-ui';c.fillText('Press E / tap door',x+w/2,y+h+40)}});
+ G.coins.forEach(o=>{const b=Math.sin(G.t/10+o.x)*3;c.fillStyle='#ffd23f';c.strokeStyle='#b8860b';c.lineWidth=3;c.beginPath();c.arc(o.x,o.y+b,9,0,7);c.fill();c.stroke();c.fillStyle='#b8860b';c.font='bold 11px system-ui';c.fillText('€',o.x,o.y+b+4)});
+ c.font='34px serif';c.fillText('🧑‍🏫',330,340);c.font='bold 12px system-ui';c.fillStyle='#fff';c.strokeStyle='#222';c.lineWidth=3;c.strokeText('Mentor Mo',330,300);c.fillText('Mentor Mo',330,300);
+ const bob=G.moving?Math.sin(G.t/3)*3:0,px=G.px,py=G.py+bob;c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(px,G.py+14,12,5,0,0,7);c.fill();
+ rr(c,px-10,py-6,20,20,5,'#3a7bff');rr(c,px-9,py-24,18,18,4,'#ffd2a8');c.fillStyle='#222';c.fillRect(px-5,py-18,3,4);c.fillRect(px+2,py-18,3,4);c.fillStyle='#4a2f1b';c.fillRect(px-9,py-26,18,6);
+ c.fillStyle='#fff';c.strokeStyle='#222';c.lineWidth=3;c.font='bold 12px system-ui';const nm=(U.name||'You')+' · Lv '+(Math.floor((U.xp||0)/200)+1);c.strokeText(nm,px,py-34);c.fillText(nm,px,py-34);
+ G.parts.forEach(p=>{c.fillStyle=p.c;c.fillRect(p.x,p.y,5,5)});
+ const dn=(Math.sin(G.t/500)+1)/2*.35;c.fillStyle='rgba(15,25,70,'+dn+')';c.fillRect(0,0,800,480);
+ c.fillStyle='rgba(0,0,0,.6)';rr(c,10,10,250,32,16,'rgba(0,0,0,.6)');c.fillStyle='#fff';c.textAlign='left';c.font='bold 15px system-ui';c.fillText('⭐ '+(U.xp||0)+' XP    🪙 '+(U.coin||0)+'    🏆 '+(U.done||[]).length+'/4',22,31);c.textAlign='center'}
+function loop(){requestAnimationFrame(loop);if(!U||!document.contains(G.cv))return;try{update();draw()}catch(e){console.error(e)}}
+loop();
+function hud(){const lvl=Math.floor((U.xp||0)/200)+1;
+ return`<div class="g" style="margin-top:12px"><div class="card"><span class="lbl">Quests · Level ${lvl}</span>${BL.map(b=>`<div class="q"><span>${b.e} ${b.n}: ${SC.find(s=>s.id==b.sc).n}</span><b class="${(U.done||[]).includes(b.sc)?'pos':''}">${(U.done||[]).includes(b.sc)?'✓ Done':locked(b)?'🔒 Premium':'Go →'}</b></div>`).join('')}<div class="bar" style="margin-top:10px"><i style="width:${(U.xp||0)%200/2}%"></i></div><span class="tag">${200-(U.xp||0)%200} XP to next level</span></div>
+ <div class="card"><span class="lbl">Town log</span><p>${G.msg||'Explore!'}</p><p class="tag">Controls: WASD / arrow keys to walk, E to enter. On phones, tap where you want to go. Collect coins for XP and talk to Mentor Mo for tips.</p></div></div>`}
+const simTab=()=>`<div id="gw"></div>`+(S.sc?sim():hud());
 render();
 </script></body></html>
